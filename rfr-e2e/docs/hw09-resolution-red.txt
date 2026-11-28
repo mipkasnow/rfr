@@ -1,0 +1,20 @@
+Красная проверка п.1.6: временно checkThatPhotoCards(5) до удаления
+(Expected: 5, Received: 4). То же testCaseId, другое сообщение — правило
+resolutions не срабатывает.
+
+Коммит поломки: 4020179
+Revert: d1f7f92
+
+failures.md после поломки:
+# Падения: 1 из 1
+## Product errors — 1
+### Locator expected to have count — 1
+(раздела «Известные проблемы» нет, known-issues.json пустой)
+
+Сообщение падения:
+org.opentest4j.AssertionFailedError: Locator expected to have count
+Expected: 5
+Received: 4
+
+Для сравнения честный баг удаления (Expected: 3 / Received: 4) — в
+docs/hw09-photo-deletion-known.txt и в «Известные проблемы» со ссылкой на #14.

@@ -3,15 +3,18 @@ import { join, relative, sep } from "node:path";
 
 const FAILED = new Set(["failed", "broken"]);
 const UNCATEGORIZED = "Без категории";
+const KNOWN = "Известные проблемы";
 
 export default class FailuresPlugin {
   #results;
+  #links;
 
   constructor(options = {}) {
     if (!options.results) {
       throw new Error("Failures plugin needs the results option with the allure-results directory");
     }
     this.#results = options.results;
+    this.#links = options.links ?? {};
   }
 
   async done(context, store) {
@@ -24,19 +27,51 @@ export default class FailuresPlugin {
       category: category(context.categories ?? [], test),
       message: headline(test.error?.message),
       retries: await store.retriesByTr(test),
+      issue: test.resolution === "issue"
+        ? await store.resolutionIssueByTestResultId(test.id)
+        : undefined,
     })));
+    const known = entries.filter((entry) => entry.issue);
+    const fresh = entries.filter((entry) => !entry.issue);
     const link = (file) => `[${file}](${relative(context.output, join(this.#results, file)).split(sep).join("/")})`;
+    const issueLink = (issue) => {
+      const template = this.#links[issue.type];
+      if (!template?.urlTemplate) {
+        return `#${issue.id}`;
+      }
+      const url = template.urlTemplate.replace("%s", encodeURIComponent(issue.id));
+      const name = (template.nameTemplate ?? "#%s").replace("%s", issue.id);
+      return `[${name}](${url})`;
+    };
     const order = [...(context.categories ?? []).map((definition) => definition.name), UNCATEGORIZED];
     const lines = [
-      `# Падения: ${failures.length} из ${tests.length}`,
+      `# Падения: ${fresh.length} из ${tests.length}`,
       "",
       `Результаты: \`${relative(context.output, this.#results).split(sep).join("/")}\`, ссылки ведут на JSON Allure относительно этого файла.`,
-      ...order.flatMap((name) => section(name, entries.filter((entry) => entry.category === name), containers, link)),
+      ...knownSection(known, containers, link, issueLink),
+      ...order.flatMap((name) => section(name, fresh.filter((entry) => entry.category === name), containers, link)),
       ...globals(await errors(this.#results, files), link),
     ];
     await writeFile(join(context.output, "failures.md"), `${lines.join("\n")}\n`);
   }
 }
+
+const knownSection = (entries, containers, link, issueLink) => {
+  if (entries.length === 0) {
+    return [];
+  }
+  return [
+    "",
+    `## ${KNOWN} — ${entries.length}`,
+    "",
+    ...entries
+      .sort((left, right) => (left.test.fullName ?? "").localeCompare(right.test.fullName ?? ""))
+      .flatMap((entry) => [
+        ...test(entry, containers, link),
+        `  - issue: ${issueLink(entry.issue)}${entry.issue.comment ? ` — ${entry.issue.comment}` : ""}`,
+      ]),
+  ];
+};
 
 const section = (name, entries, containers, link) => {
   if (entries.length === 0) {
