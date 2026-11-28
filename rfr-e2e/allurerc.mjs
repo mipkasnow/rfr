@@ -38,6 +38,13 @@ export default {
         trace: /net::ERR_|ECONNREFUSED|Connection refused|CommunicationsException|CannotGetJdbcConnectionException/,
       },
     },
+    {
+      name: "data",
+      matchers: {
+        statuses: ["broken"],
+        trace: /BadSqlGrammarException|SQLSyntaxErrorException|DataIntegrityViolationException/,
+      },
+    },
   ],
   resolutions: {
     knownIssuesPath: fileURLToPath(new URL("build/known-issues.json", import.meta.url)),

@@ -2,12 +2,14 @@ package io.student.rangiffler.jupiter.extension;
 
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.impl.junit.BrowserExtension;
+import io.qameta.allure.junitplatform.AllureJunitPlatform;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.Session;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.network.GqlStubs;
 import io.student.rangiffler.session.GuestSession;
 import io.student.rangiffler.session.UserSession;
+import io.student.rangiffler.session.fixture.AllureSessionFixture;
 import io.student.rangiffler.session.fixture.GuestSessionFixture;
 import io.student.rangiffler.session.fixture.SessionFixture;
 import io.student.rangiffler.session.fixture.UserSessionFixture;
@@ -77,14 +79,17 @@ public final class SessionExtension
     private static SessionFixture<?> fixture(ExtensionContext context, Parameter parameter, int index) {
         boolean annotated = parameter.isAnnotationPresent(User.class);
         boolean stubbed = parameter.getAnnotation(Session.class).useStubs();
+        var scope = AllureJunitPlatform.scopeKey(context.getUniqueId());
         if (parameter.getType() == GuestSession.class && !annotated) {
             BrowserContext browser = browserContext(context, index);
-            return new GuestSessionFixture(browser, stubs(browser, stubbed));
+            return new AllureSessionFixture<>(
+                    new GuestSessionFixture(browser, stubs(browser, stubbed)), "guest", scope);
         }
         if (parameter.getType() == UserSession.class && annotated) {
             TestUser user = UserExtension.user(context, index);
             BrowserContext browser = browserContext(context, index);
-            return new UserSessionFixture(browser, user, stubs(browser, stubbed));
+            return new AllureSessionFixture<>(
+                    new UserSessionFixture(browser, user, stubs(browser, stubbed)), user.username(), scope);
         }
         throw new ExtensionConfigurationException(
                 "@Session expects GuestSession without @User or UserSession with @User, got "
