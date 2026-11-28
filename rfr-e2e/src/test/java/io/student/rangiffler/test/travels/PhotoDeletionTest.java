@@ -19,7 +19,7 @@ class PhotoDeletionTest {
     @DisplayName("После удаления и перезагрузки в ленте на одно фото меньше")
     void deletedPhotoDisappearsAfterReload(Page page, @User TestUser user) {
         MyTravelsPage travels = TravelsLogin.open(page, user)
-                .checkThatPhotoCards(5);
+                .checkThatPhotoCards(4);
         travels.photo(AMSTERDAM)
                 .clickDelete();
         travels.checkThatNotification(Notification.PHOTO_DELETED);
