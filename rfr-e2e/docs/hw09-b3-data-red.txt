@@ -1,0 +1,20 @@
+Красная проверка Б3: опечатка requester_idd в sql/api/create-friendship.sql.
+
+Коммит поломки: 72818d1
+Revert: b0ff5c0
+
+failures.md:
+# Падения: 1 из 1
+
+Результаты: `../../../allure-results`, ссылки ведут на JSON Allure относительно этого файла.
+
+## data — 1
+
+### PreparedStatementCallback; bad SQL grammar [INSERT INTO friendship (id, requester_idd, addressee_id, status, … — 1
+
+- **broken** `io.student.rangiffler.test.people.FriendsTabTest.friendOffersOnlyRemove` — У друга единственная кнопка Remove
+  - результат: [bed1117f-081e-42ef-8d91-80df631e50b9-result.json](../../../allure-results/bed1117f-081e-42ef-8d91-80df631e50b9-result.json)
+  - фикстуры: [bf65ec8a-7d31-4753-8468-b6f2105a5529-container.json](../../../allure-results/bf65ec8a-7d31-4753-8468-b6f2105a5529-container.json) — «Создать пользователя rfr_923d6716» broken, «Удалить пользователя rfr_923d6716» passed
+
+В фикстуре «Создать пользователя …» — broken и красный шаг SQL: … FAILED.
+Порядок категорий: stand раньше data, чтобы недоступная MySQL не шла в data.
