@@ -41,12 +41,12 @@ class MyTravelsVisualTest {
     class Light extends FeedScreenshots {
         @Override
         String cardBaseline() {
-            return "travels-card-paris-light";
+            return "travels-card-paris";
         }
 
         @Override
         String feedBaseline() {
-            return "travels-feed-only-mine-light";
+            return "travels-feed-only-mine";
         }
     }
 
