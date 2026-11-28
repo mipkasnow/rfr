@@ -14,7 +14,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 @UiTest
 @DisplayName("My Travels на mock-ленте")
 class MyTravelsMockTest {
-    private static final int ONLY_MINE_PHOTOS = 4;
+    private static final int ONLY_MINE_PHOTOS = 99;
     private static final int WITH_FRIENDS_PHOTOS = 7;
     private static final String ONLY_MINE_COUNTRIES = "4 countries visited";
     private static final String WITH_FRIENDS_COUNTRIES = "7 countries visited";
