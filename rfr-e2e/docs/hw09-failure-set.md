@@ -13,4 +13,7 @@
 | `PhotoDeletionTest` | без доп. поломки — честный баг мока `deletePhoto` | известная проблема (#14) |
 | empty Friends / Income / Outcome | `checkThatPeople(["nobody-hw09"])` | ошибка теста; одна причина у трёх |
 
-Прогон: 56 тестов, 26 падений. Замеры 2.3 — на файлах из `/tmp/rfr-hw09-measure/`, не на живом `build/`.
+Прогон: 56 тестов, 26 падений. Копия для возможного замера — `/tmp/rfr-hw09-measure/`, не живой `build/`.
+
+Замеры токенов A/B в этой сдаче **не делались** (Cursor без `usage`/`total_cost_usd`
+как у Claude CLI). См. `docs/hw09-measure-prompts.md`.

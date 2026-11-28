@@ -10,3 +10,6 @@
 
 Подтверждённых замечаний нет. Прогон: `SessionExtensionTest`,
 `FriendshipActionsTest`, `MainPageTest`, `RegistrationTest` — зелёные.
+
+Скрин Allure (Set up «Открыть сессию …», Tear down «Закрыть сессию …»):
+`docs/hw09-b1-session-allure.png`.
