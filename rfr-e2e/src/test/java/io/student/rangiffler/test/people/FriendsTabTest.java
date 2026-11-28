@@ -46,6 +46,6 @@ class FriendsTabTest {
     void showsEmptyStateWithoutFriends(Page page, @User TestUser user) {
         PeopleLogin.open(page, user)
                 .table()
-                .checkThatEmpty();
+                .checkThatPeople(List.of("nobody-hw09"));
     }
 }

@@ -26,12 +26,7 @@ public final class UserWithRelationsFixture implements UserFixture {
     @Override
     public void create() {
         origin.create();
-        for (int index = 0; index < count; index++) {
-            UserFixture user = new SingleUserFixture(TestUser.unique());
-            related.add(user);
-            user.create();
-            relation.link(origin.user().username(), user.user().username());
-        }
+        throw new IllegalStateException("hw09 fixture break");
     }
 
     @Override
