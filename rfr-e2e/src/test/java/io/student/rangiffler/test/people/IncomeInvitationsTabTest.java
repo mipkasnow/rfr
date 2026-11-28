@@ -51,6 +51,6 @@ class IncomeInvitationsTabTest {
         PeopleLogin.open(page, user)
                 .openTab(PeopleTab.INCOME_INVITATIONS)
                 .table()
-                .checkThatPeople(List.of("nobody-hw09"));
+                .checkThatEmpty();
     }
 }

@@ -41,7 +41,7 @@ class MyTravelsVisualTest {
     class Light extends FeedScreenshots {
         @Override
         String cardBaseline() {
-            return "travels-card-paris-dark";
+            return "travels-card-paris-light";
         }
 
         @Override
