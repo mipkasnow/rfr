@@ -15,5 +15,5 @@
 
 Прогон: 56 тестов, 26 падений. Копия для возможного замера — `/tmp/rfr-hw09-measure/`, не живой `build/`.
 
-Замеры токенов A/B в этой сдаче **не делались** (Cursor без `usage`/`total_cost_usd`
-как у Claude CLI). См. `docs/hw09-measure-prompts.md`.
+⭐2 **не сдаётся**: без Claude CLI нет `usage` / `total_cost_usd` для п. 2.3–2.5.
+Эталон поломок и промпты (`docs/hw09-measure-prompts.md`) — заготовка, не замена эксперимента.

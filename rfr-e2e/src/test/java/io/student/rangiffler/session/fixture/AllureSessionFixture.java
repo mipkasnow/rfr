@@ -50,7 +50,7 @@ public final class AllureSessionFixture<T> implements SessionFixture<T> {
         try {
             action.run();
             lifecycle.updateFixture(key, fixture -> fixture.setStatus(Status.PASSED));
-        } catch (RuntimeException failure) {
+        } catch (RuntimeException | Error failure) {
             lifecycle.updateFixture(key, fixture -> {
                 ResultsUtils.getStatus(failure).ifPresent(fixture::setStatus);
                 ResultsUtils.getStatusDetails(failure).ifPresent(fixture::setStatusDetails);
