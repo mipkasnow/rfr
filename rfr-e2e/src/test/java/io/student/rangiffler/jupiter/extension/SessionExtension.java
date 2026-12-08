@@ -100,11 +100,16 @@ public final class SessionExtension
     private static BrowserContext browserContext(ExtensionContext context, int index) {
         BrowserContext browser = BrowserExtension.getOrCreateBrowser(context)
                 .newContext(new BrowserOptions().getOptions().contextOptions);
-        ThemeSupport.apply(browser);
-        BrowserTimeoutExtension.apply(browser);
-        BrowserTraceExtension.start(browser);
-        context.getStore(NAMESPACE).put(contextKey(index), new ContextRef(browser));
-        return browser;
+        try {
+            ThemeSupport.apply(browser);
+            BrowserTimeoutExtension.apply(browser);
+            BrowserTraceExtension.start(browser);
+            context.getStore(NAMESPACE).put(contextKey(index), new ContextRef(browser));
+            return browser;
+        } catch (RuntimeException | Error failure) {
+            browser.close();
+            throw failure;
+        }
     }
 
     private static Optional<GqlStubs> stubs(BrowserContext browser, boolean stubbed) {
