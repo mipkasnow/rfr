@@ -1,0 +1,25 @@
+Честный PhotoDeletionTest без @Disabled и без стаба GetFeed.
+Стаб раньше подменял ленту на JSON без «Амстердам!» и проверял подмену, а не
+сохранение: Mutation.deletePhoto — мок (всегда true), Query.feed не меняется.
+Issue: https://github.com/mipkasnow/rfr/issues/14
+
+Команда:
+./gradlew :rfr-e2e:e2e --tests '*PhotoDeletionTest*'
+./gradlew :rfr-e2e:allureReport
+
+Сообщение падения:
+org.opentest4j.AssertionFailedError: Locator expected to have count
+Expected: 3
+Received: 4
+
+Call log:
+  - Assert "hasCount" getByRole(AriaRole.ARTICLE) with timeout 5000ms
+  - waiting for getByRole(AriaRole.ARTICLE)
+    14 × locator resolved to 4 elements
+       - unexpected value "4"
+
+failures.md (после resolutions):
+# Падения: 0 из 1
+## Известные проблемы — 1
+- issue: [#14](https://github.com/mipkasnow/rfr/issues/14)
+  Mutation.deletePhoto — мок: отвечает true и не удаляет фото
