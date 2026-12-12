@@ -4,7 +4,6 @@ import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
-import io.student.rangiffler.ui.SharedPage;
 import io.student.rangiffler.ui.page.LandingPage;
 import io.student.rangiffler.ui.page.ProfilePage;
 
@@ -29,8 +28,7 @@ class ProfileTest {
     @Test
     @DisplayName("First Name сохраняется и читается после перезагрузки")
     void savesFirstName(Page page, @User TestUser user) {
-        SharedPage.page = page;
-        openProfile(user)
+        openProfile(page, user)
                 .fillFirstName(FIRST_NAME)
                 .clickSave()
                 .checkThatProfileUpdated()
@@ -41,8 +39,7 @@ class ProfileTest {
     @Test
     @DisplayName("Surname сохраняется и читается после перезагрузки")
     void savesSurname(Page page, @User TestUser user) {
-        SharedPage.page = page;
-        openProfile(user)
+        openProfile(page, user)
                 .fillSurname(SURNAME)
                 .clickSave()
                 .checkThatProfileUpdated()
@@ -53,8 +50,7 @@ class ProfileTest {
     @Test
     @DisplayName("Страна сохраняется и читается после перезагрузки")
     void savesLocation(Page page, @User TestUser user) {
-        SharedPage.page = page;
-        openProfile(user)
+        openProfile(page, user)
                 .selectLocation(COUNTRY)
                 .clickSave()
                 .checkThatProfileUpdated()
@@ -65,8 +61,7 @@ class ProfileTest {
     @Test
     @DisplayName("Аватар сохраняется и читается после перезагрузки")
     void savesAvatar(Page page, @User TestUser user) {
-        SharedPage.page = page;
-        openProfile(user)
+        openProfile(page, user)
                 .uploadAvatar(avatar())
                 .clickSave()
                 .checkThatProfileUpdated()
@@ -77,8 +72,7 @@ class ProfileTest {
     @Test
     @DisplayName("Reset возвращает сохранённые значения")
     void resetRestoresSavedValues(Page page, @User TestUser user) {
-        SharedPage.page = page;
-        openProfile(user)
+        openProfile(page, user)
                 .fillFirstName(FIRST_NAME)
                 .fillSurname(SURNAME)
                 .selectLocation(COUNTRY)
@@ -94,8 +88,8 @@ class ProfileTest {
                 .checkThatLocation(COUNTRY);
     }
 
-    private static ProfilePage openProfile(TestUser user) {
-        return new LandingPage(SharedPage.page).open()
+    private static ProfilePage openProfile(Page page, TestUser user) {
+        return new LandingPage(page).open()
                 .clickLogin()
                 .fillLoginForm(user.username(), user.password())
                 .clickSignIn()

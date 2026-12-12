@@ -5,7 +5,6 @@ import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
-import io.student.rangiffler.ui.SharedPage;
 import io.student.rangiffler.ui.page.PeopleTab;
 
 import java.util.List;
@@ -20,8 +19,7 @@ class IncomeInvitationsTabTest {
     @DisplayName("Показывает отправителей приглашений и не показывает друзей и приглашённых")
     void listsOnlyInviters(Page page,
                            @User(friends = 1, incomeInvitations = 1, outcomeInvitations = 1) TestUser user) {
-        SharedPage.page = page;
-        PeopleLogin.open(SharedPage.page, user)
+        PeopleLogin.open(page, user)
                 .openTab(PeopleTab.INCOME_INVITATIONS)
                 .table()
                 .checkThatPeople(List.of(user.incomeInvitations().getFirst().username()));
@@ -30,8 +28,7 @@ class IncomeInvitationsTabTest {
     @Test
     @DisplayName("У приглашения кнопки Accept и Decline")
     void invitationOffersAcceptAndDecline(Page page, @User(incomeInvitations = 1) TestUser user) {
-        SharedPage.page = page;
-        PeopleLogin.open(SharedPage.page, user)
+        PeopleLogin.open(page, user)
                 .openTab(PeopleTab.INCOME_INVITATIONS)
                 .table()
                 .row(user.incomeInvitations().getFirst().username())
@@ -41,8 +38,7 @@ class IncomeInvitationsTabTest {
     @Test
     @DisplayName("Строка отправителя приглашения совпадает с ARIA-снимком")
     void inviterRowMatchesAriaSnapshot(Page page, @User(incomeInvitations = 1) TestUser user) {
-        SharedPage.page = page;
-        PeopleLogin.open(SharedPage.page, user)
+        PeopleLogin.open(page, user)
                 .openTab(PeopleTab.INCOME_INVITATIONS)
                 .table()
                 .row(user.incomeInvitations().getFirst().username())
@@ -52,8 +48,7 @@ class IncomeInvitationsTabTest {
     @Test
     @DisplayName("Без входящих приглашений показывает пустое состояние")
     void showsEmptyStateWithoutInvitations(Page page, @User TestUser user) {
-        SharedPage.page = page;
-        PeopleLogin.open(SharedPage.page, user)
+        PeopleLogin.open(page, user)
                 .openTab(PeopleTab.INCOME_INVITATIONS)
                 .table()
                 .checkThatEmpty();
