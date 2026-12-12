@@ -73,6 +73,25 @@ public final class ProfilePage {
         return this;
     }
 
+    @Step("Открыть список стран")
+    public ProfilePage openCountries() {
+        location.click();
+        assertThat(page.getByRole(AriaRole.OPTION).first()).isVisible();
+        return this;
+    }
+
+    @Step("Проверить, что в списке стран есть {country}")
+    public ProfilePage checkThatCountryListed(String country) {
+        assertThat(countryOption(country)).isVisible();
+        return this;
+    }
+
+    @Step("Проверить число стран в списке: {count}")
+    public ProfilePage checkThatCountryCount(int count) {
+        assertThat(page.getByRole(AriaRole.OPTION)).hasCount(count);
+        return this;
+    }
+
     @Step("Загрузить аватар: {avatar}")
     public ProfilePage uploadAvatar(Path avatar) {
         avatarInput.setInputFiles(avatar);
