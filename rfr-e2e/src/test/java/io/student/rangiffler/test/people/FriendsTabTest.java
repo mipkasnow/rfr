@@ -5,6 +5,7 @@ import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
+import io.student.rangiffler.ui.SharedPage;
 
 import java.util.List;
 
@@ -18,7 +19,8 @@ class FriendsTabTest {
     @DisplayName("Показывает друзей и не показывает пользователей с приглашениями")
     void listsOnlyFriends(Page page,
                           @User(friends = 1, incomeInvitations = 1, outcomeInvitations = 1) TestUser user) {
-        PeopleLogin.open(page, user)
+        SharedPage.page = page;
+        PeopleLogin.open(SharedPage.page, user)
                 .table()
                 .checkThatPeople(List.of(user.friends().getFirst().username()));
     }
@@ -26,7 +28,8 @@ class FriendsTabTest {
     @Test
     @DisplayName("У друга единственная кнопка Remove")
     void friendOffersOnlyRemove(Page page, @User(friends = 1) TestUser user) {
-        PeopleLogin.open(page, user)
+        SharedPage.page = page;
+        PeopleLogin.open(SharedPage.page, user)
                 .table()
                 .row(user.friends().getFirst().username())
                 .checkThatStatus(FriendStatus.FRIEND);
@@ -35,7 +38,8 @@ class FriendsTabTest {
     @Test
     @DisplayName("Строка друга совпадает с ARIA-снимком")
     void friendRowMatchesAriaSnapshot(Page page, @User(friends = 1) TestUser user) {
-        PeopleLogin.open(page, user)
+        SharedPage.page = page;
+        PeopleLogin.open(SharedPage.page, user)
                 .table()
                 .row(user.friends().getFirst().username())
                 .checkThatAriaSnapshot("Russian Federation", FriendStatus.FRIEND);
@@ -44,7 +48,8 @@ class FriendsTabTest {
     @Test
     @DisplayName("Без друзей показывает пустое состояние")
     void showsEmptyStateWithoutFriends(Page page, @User TestUser user) {
-        PeopleLogin.open(page, user)
+        SharedPage.page = page;
+        PeopleLogin.open(SharedPage.page, user)
                 .table()
                 .checkThatEmpty();
     }
