@@ -7,13 +7,11 @@ import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.ui.page.MyTravelsPage;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.parallel.Isolated;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 @UiTest
-@Isolated
 @DisplayName("My Travels на mock-ленте")
 class MyTravelsMockTest {
     private static final int ONLY_MINE_PHOTOS = 4;
