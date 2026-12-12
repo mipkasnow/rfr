@@ -24,8 +24,12 @@ public final class PeopleTable {
     private final Locator loader;
 
     public PeopleTable(Page page) {
+        this(page, page.getByRole(AriaRole.TABPANEL));
+    }
+
+    public PeopleTable(Page page, Locator panel) {
         this.page = page;
-        this.panel = page.getByRole(AriaRole.TABPANEL);
+        this.panel = panel;
         this.rows = panel.getByTestId("people-row");
         this.loader = panel.getByRole(AriaRole.PROGRESSBAR,
                 new Locator.GetByRoleOptions().setName("Loading users").setExact(true));
