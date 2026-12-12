@@ -13,7 +13,6 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 
 public final class PeoplePage {
     public static final String URL = TestConfig.frontUrl() + "/people";
-    private static Locator tablePanel;
     private final Page page;
     private final Locator search;
     private final PeopleTable table;
@@ -23,10 +22,7 @@ public final class PeoplePage {
         this.page = page;
         this.search = page.getByRole(AriaRole.TEXTBOX,
                 new Page.GetByRoleOptions().setName("search people").setExact(true));
-        if (tablePanel == null) {
-            tablePanel = page.getByRole(AriaRole.TABPANEL);
-        }
-        this.table = new PeopleTable(page, tablePanel);
+        this.table = new PeopleTable(page);
         this.snackbar = new Snackbar(page);
     }
 
