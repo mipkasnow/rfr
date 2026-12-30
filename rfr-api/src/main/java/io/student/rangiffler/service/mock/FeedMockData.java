@@ -16,7 +16,10 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
 @Component
@@ -27,24 +30,37 @@ public class FeedMockData {
   private static final LocalDate MOCK_CREATION_DATE = LocalDate.of(2024, 1, 1);
 
   private final ObjectMapper objectMapper = new ObjectMapper();
+  private final Map<String, Set<String>> deletedPhotoIds = new ConcurrentHashMap<>();
 
-  public List<Photo> photos(boolean withFriends) {
+  public List<Photo> photos(String username, boolean withFriends) {
+    Set<String> deleted = deletedPhotoIds.getOrDefault(username, Set.of());
+    return photos(withFriends).stream()
+        .filter(photo -> !deleted.contains(photo.getId()))
+        .toList();
+  }
+
+  public List<Photo> photos(String username, boolean withFriends, String countryCode) {
+    if (countryCode == null || countryCode.isBlank()) {
+      return photos(username, withFriends);
+    }
+    List<String> ids = mockPhotoIdsByCountry(countryCode.toLowerCase(Locale.ROOT));
+    return photos(username, withFriends).stream()
+        .filter(photo -> ids.contains(photo.getId()))
+        .toList();
+  }
+
+  public boolean deletePhoto(String username, String id) {
+    deletedPhotoIds.computeIfAbsent(username, _ -> ConcurrentHashMap.newKeySet()).add(id);
+    return true;
+  }
+
+  private List<Photo> photos(boolean withFriends) {
     JsonNode photosNode = load(withFriends).path("photos").path("edges");
     List<Photo> photos = new ArrayList<>();
     for (JsonNode edge : photosNode) {
       photos.add(toPhoto(edge.path("node")));
     }
     return photos;
-  }
-
-  public List<Photo> photos(boolean withFriends, String countryCode) {
-    if (countryCode == null || countryCode.isBlank()) {
-      return photos(withFriends);
-    }
-    List<String> ids = mockPhotoIdsByCountry(countryCode.toLowerCase(Locale.ROOT));
-    return photos(withFriends).stream()
-        .filter(photo -> ids.contains(photo.getId()))
-        .toList();
   }
 
   public List<Stat> stat(boolean withFriends) {

@@ -52,7 +52,7 @@ public class FeedMockQueryController {
         Objects.requireNonNullElse(page, DEFAULT_PAGE),
         Objects.requireNonNullElse(size, DEFAULT_SIZE)
     );
-    List<Photo> photos = feedMockData.photos(feed.getWithFriends(), country);
+    List<Photo> photos = feedMockData.photos(feed.getUsername(), feed.getWithFriends(), country);
     int from = (int) Math.min(pageRequest.getOffset(), photos.size());
     int to = Math.min(from + pageRequest.getPageSize(), photos.size());
     return new PageImpl<>(photos.subList(from, to), pageRequest, photos.size());

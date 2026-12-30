@@ -3,8 +3,10 @@ package io.student.rangiffler.jupiter.probe;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.data.db.ApiProfile;
 import io.student.rangiffler.data.db.AuthAccount;
+import io.student.rangiffler.data.db.AuthorityGrant;
 import io.student.rangiffler.data.db.Friendship;
 import io.student.rangiffler.data.db.FriendshipStatus;
+import io.student.rangiffler.domain.Authority;
 import io.student.rangiffler.jupiter.annotation.ProbeTarget;
 import io.student.rangiffler.jupiter.annotation.ProbeTest;
 import io.student.rangiffler.jupiter.annotation.User;
@@ -228,6 +230,22 @@ class UserExtensionTest {
     }
 
     @Test
+    @DisplayName("После @User(authorities = READ) у пользователя есть read и нет write")
+    void readOnlyUserHasReadWithoutWrite() {
+        Map<String, String> entries = runAndReturnEntries(ReadOnly.class);
+        assertEquals("true", entries.get("read"), "Read-only user did not have read");
+        assertEquals("false", entries.get("write"), "Read-only user still had write");
+    }
+
+    @Test
+    @DisplayName("После теста с @User(authorities = READ) пользователя нет в auth")
+    void readOnlyUserIsRemovedAfterTest() {
+        Map<String, String> entries = runAndReturnEntries(ReadOnly.class);
+        assertFalse(new AuthAccount(entries.get("username"), entries.get("password")).exists(),
+                "Read-only account was not removed after the test");
+    }
+
+    @Test
     @DisplayName("Отрицательное число друзей валит тест до создания пользователя")
     void negativeFriendsFailTest() {
         assertInstanceOf(IllegalArgumentException.class, failure(NegativeFriends.class),
@@ -248,6 +266,15 @@ class UserExtensionTest {
                 failure(NegativeOutcomeInvitations.class),
                 "Negative outcome invitations count did not fail the test with IllegalArgumentException");
         assertEquals("Outcome invitations count must be non-negative, got -1", thrown.getMessage());
+    }
+
+    @Test
+    @DisplayName("Повтор права в @User валит тест до создания пользователя")
+    void duplicateAuthoritiesFailTest() {
+        IllegalArgumentException thrown = assertInstanceOf(IllegalArgumentException.class,
+                failure(DuplicateAuthorities.class),
+                "Duplicate authorities did not fail the test with IllegalArgumentException");
+        assertEquals("Authorities must be unique, got [read, read]", thrown.getMessage());
     }
 
     @Test
@@ -343,6 +370,19 @@ class UserExtensionTest {
     }
 
     @ProbeTarget
+    static final class ReadOnly {
+        @Test
+        void observe(TestReporter reporter, @User(authorities = Authority.READ) TestUser user) {
+            reporter.publishEntry(Map.of(
+                    "username", user.username(),
+                    "password", user.password(),
+                    "read", String.valueOf(new AuthorityGrant(user.username(), Authority.READ).exists()),
+                    "write", String.valueOf(new AuthorityGrant(user.username(), Authority.WRITE).exists())
+            ));
+        }
+    }
+
+    @ProbeTarget
     static final class NegativeFriends {
         @Test
         void observe(@User(friends = -1) TestUser user) {
@@ -360,6 +400,13 @@ class UserExtensionTest {
     static final class NegativeOutcomeInvitations {
         @Test
         void observe(@User(outcomeInvitations = -1) TestUser user) {
+        }
+    }
+
+    @ProbeTarget
+    static final class DuplicateAuthorities {
+        @Test
+        void observe(@User(authorities = {Authority.READ, Authority.READ}) TestUser user) {
         }
     }
 

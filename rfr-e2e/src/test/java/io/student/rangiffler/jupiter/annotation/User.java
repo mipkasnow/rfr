@@ -1,5 +1,6 @@
 package io.student.rangiffler.jupiter.annotation;
 
+import io.student.rangiffler.domain.Authority;
 import io.student.rangiffler.jupiter.extension.UserExtension;
 
 import java.lang.annotation.ElementType;
@@ -18,4 +19,6 @@ public @interface User {
     int incomeInvitations() default 0;
 
     int outcomeInvitations() default 0;
+
+    Authority[] authorities() default {Authority.READ, Authority.WRITE};
 }
