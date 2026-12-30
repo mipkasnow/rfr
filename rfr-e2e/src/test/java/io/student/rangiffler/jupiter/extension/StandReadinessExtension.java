@@ -20,7 +20,7 @@ public final class StandReadinessExtension implements SuiteExtension {
         if (!TestConfig.standCheck()) {
             return;
         }
-        if (!context.getTags().contains("ui")) {
+        if (!context.getTags().contains("ui") && !context.getTags().contains("api")) {
             return;
         }
         SuiteExtension.super.beforeAll(context);

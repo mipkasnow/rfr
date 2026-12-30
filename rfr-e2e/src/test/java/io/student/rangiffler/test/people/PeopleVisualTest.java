@@ -2,10 +2,12 @@ package io.student.rangiffler.test.people;
 
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.jupiter.annotation.ApiLogin;
 import io.student.rangiffler.jupiter.annotation.Theme;
 import io.student.rangiffler.jupiter.annotation.ThemeMode;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
+import io.student.rangiffler.ui.page.PeoplePage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -18,8 +20,8 @@ class PeopleVisualTest {
 
         @Test
         @DisplayName("Пустой список друзей совпадает с эталоном")
-        void emptyFriendsMatchesBaseline(Page page, @User TestUser user) {
-            PeopleLogin.open(page, user)
+        void emptyFriendsMatchesBaseline(Page page, @ApiLogin @User TestUser user) {
+            new PeoplePage(page).open()
                     .table()
                     .checkThatEmptyScreenshot(baseline());
         }

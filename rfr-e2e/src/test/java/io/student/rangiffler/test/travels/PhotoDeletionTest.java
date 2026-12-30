@@ -3,6 +3,7 @@ package io.student.rangiffler.test.travels;
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.domain.Notification;
+import io.student.rangiffler.jupiter.annotation.ApiLogin;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.network.AwaitedGqlOperation;
@@ -17,8 +18,8 @@ class PhotoDeletionTest {
 
     @Test
     @DisplayName("После удаления и перезагрузки в ленте на одно фото меньше")
-    void deletedPhotoDisappearsAfterReload(Page page, @User TestUser user) {
-        MyTravelsPage travels = TravelsLogin.open(page, user)
+    void deletedPhotoDisappearsAfterReload(Page page, @ApiLogin @User TestUser user) {
+        MyTravelsPage travels = new MyTravelsPage(page).open()
                 .checkThatPhotoCards(4);
         travels.photo(AMSTERDAM)
                 .clickDelete();

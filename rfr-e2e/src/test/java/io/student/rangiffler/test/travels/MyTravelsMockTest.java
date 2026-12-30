@@ -3,6 +3,7 @@ package io.student.rangiffler.test.travels;
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.MockPhoto;
 import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.jupiter.annotation.ApiLogin;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.ui.page.MyTravelsPage;
@@ -24,8 +25,8 @@ class MyTravelsMockTest {
 
     @Test
     @DisplayName("Переключатель Only my travels / With friends меняет карточки и счётчик стран на mock-ленте")
-    void toggleChangesCardsAndCountriesCounter(Page page, @User TestUser user) {
-        TravelsLogin.open(page, user)
+    void toggleChangesCardsAndCountriesCounter(Page page, @ApiLogin @User TestUser user) {
+        new MyTravelsPage(page).open()
                 .checkThatPhotoCards(ONLY_MINE_PHOTOS)
                 .checkThatCountriesVisited(ONLY_MINE_COUNTRIES)
                 .clickWithFriends()
@@ -38,8 +39,8 @@ class MyTravelsMockTest {
 
     @Test
     @DisplayName("Фильтр по стране на mock-ленте показывает чип и одну карточку, сброс возвращает ленту")
-    void countryFilterShowsChipAndSingleCard(Page page, @User TestUser user) {
-        MyTravelsPage travels = TravelsLogin.open(page, user)
+    void countryFilterShowsChipAndSingleCard(Page page, @ApiLogin @User TestUser user) {
+        MyTravelsPage travels = new MyTravelsPage(page).open()
                 .checkThatPhotoCards(ONLY_MINE_PHOTOS)
                 .selectVisitedCountry(FILTER_COUNTRY)
                 .checkThatCountryFilter(FILTER_COUNTRY)
@@ -51,8 +52,8 @@ class MyTravelsMockTest {
 
     @Test
     @DisplayName("Photo actions на mock-ленте есть только у своих фото")
-    void photoActionsOnlyOnOwnPhotos(Page page, @User TestUser user) {
-        MyTravelsPage travels = TravelsLogin.open(page, user)
+    void photoActionsOnlyOnOwnPhotos(Page page, @ApiLogin @User TestUser user) {
+        MyTravelsPage travels = new MyTravelsPage(page).open()
                 .clickWithFriends()
                 .checkThatPhotoCards(WITH_FRIENDS_PHOTOS);
         travels.photo(OWN_PHOTO).checkThatPhotoActionsVisible();
@@ -62,8 +63,8 @@ class MyTravelsMockTest {
     @ParameterizedTest
     @EnumSource(MockPhoto.class)
     @DisplayName("Карточка mock-ленты совпадает с ARIA-снимком")
-    void cardMatchesAriaSnapshot(MockPhoto photo, Page page, @User TestUser user) {
-        TravelsLogin.open(page, user)
+    void cardMatchesAriaSnapshot(MockPhoto photo, Page page, @ApiLogin @User TestUser user) {
+        new MyTravelsPage(page).open()
                 .clickWithFriends()
                 .photo(photo.description())
                 .checkThatAriaSnapshot(photo.country(), photo.own(), false, photo.likes());

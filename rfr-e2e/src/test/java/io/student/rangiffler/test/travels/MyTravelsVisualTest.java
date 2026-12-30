@@ -3,10 +3,12 @@ package io.student.rangiffler.test.travels;
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.MockPhoto;
 import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.jupiter.annotation.ApiLogin;
 import io.student.rangiffler.jupiter.annotation.Theme;
 import io.student.rangiffler.jupiter.annotation.ThemeMode;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
+import io.student.rangiffler.ui.page.MyTravelsPage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -21,16 +23,16 @@ class MyTravelsVisualTest {
 
         @Test
         @DisplayName("Карточка фото совпадает с эталоном")
-        void cardMatchesBaseline(Page page, @User TestUser user) {
-            TravelsLogin.open(page, user)
+        void cardMatchesBaseline(Page page, @ApiLogin @User TestUser user) {
+            new MyTravelsPage(page).open()
                     .photo(MockPhoto.PARIS.description())
                     .checkThatScreenshot(cardBaseline());
         }
 
         @Test
         @DisplayName("Лента своих фото совпадает с эталоном")
-        void feedMatchesBaseline(Page page, @User TestUser user) {
-            TravelsLogin.open(page, user)
+        void feedMatchesBaseline(Page page, @ApiLogin @User TestUser user) {
+            new MyTravelsPage(page).open()
                     .checkThatPhotoCards(4)
                     .checkThatCardsScreenshot(feedBaseline());
         }

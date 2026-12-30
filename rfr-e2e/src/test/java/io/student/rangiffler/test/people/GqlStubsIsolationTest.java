@@ -3,6 +3,7 @@ package io.student.rangiffler.test.people;
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.domain.FriendStatus;
+import io.student.rangiffler.jupiter.annotation.ApiLogin;
 import io.student.rangiffler.jupiter.annotation.Session;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
@@ -12,11 +13,10 @@ import io.student.rangiffler.network.GqlStubs;
 import io.student.rangiffler.session.UserSession;
 import io.student.rangiffler.ui.page.PeoplePage;
 import io.student.rangiffler.ui.page.PeopleTab;
-
-import java.util.List;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 @UiTest
 @DisplayName("Изоляция GraphQL-стабов двух контекстов")
@@ -27,11 +27,11 @@ class GqlStubsIsolationTest {
     @Test
     @DisplayName("Стаб сессии подменяет GetPeople только во втором контексте")
     void sessionStubDoesNotAffectMainContext(Page page,
-                                             @User TestUser alice,
+                                             @ApiLogin @User TestUser alice,
                                              @Session(useStubs = true) @User UserSession bob) {
         bob.stubs().orElseThrow().shouldReturnBody("GetPeople", STUBBED_PEOPLE);
 
-        PeoplePage main = PeopleLogin.open(page, alice)
+        PeoplePage main = new PeoplePage(page).open()
                 .openTab(PeopleTab.ALL_PEOPLE);
         new AwaitedGqlOperation(page, "GetPeople", () -> main.searchPeople(bob.user().username())).await();
         main.table()
@@ -52,11 +52,11 @@ class GqlStubsIsolationTest {
     @DisplayName("Стаб основного контекста подменяет GetPeople только в нём")
     void mainStubDoesNotAffectSession(Page page,
                                       GqlStubs stubs,
-                                      @User TestUser alice,
+                                      @ApiLogin @User TestUser alice,
                                       @Session(useStubs = true) @User UserSession bob) {
         stubs.shouldReturnBody("GetPeople", STUBBED_PEOPLE);
 
-        PeoplePage main = PeopleLogin.open(page, alice);
+        PeoplePage main = new PeoplePage(page).open();
         main.openTab(PeopleTab.ALL_PEOPLE)
                 .table()
                 .checkThatPeople(List.of(STUBBED_PERSON))

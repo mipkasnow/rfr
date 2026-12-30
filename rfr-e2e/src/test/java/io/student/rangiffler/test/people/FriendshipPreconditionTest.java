@@ -4,13 +4,13 @@ import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
+import io.student.rangiffler.ui.page.LandingPage;
 import io.student.rangiffler.ui.page.PeoplePage;
 import io.student.rangiffler.ui.page.PeopleTab;
-
-import java.util.List;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 @UiTest
 @DisplayName("Предусловия дружбы")
@@ -43,7 +43,11 @@ class FriendshipPreconditionTest {
     }
 
     private PeoplePage people(Page page, TestUser user) {
-        return PeopleLogin.open(page, user);
+        return new LandingPage(page).open()
+                .clickLogin()
+                .fillLoginForm(user.username(), user.password())
+                .clickSignIn()
+                .clickPeople();
     }
 
     private List<String> usernames(List<TestUser> users) {

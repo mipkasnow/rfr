@@ -2,16 +2,16 @@ package io.student.rangiffler.test.travels;
 
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.jupiter.annotation.ApiLogin;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.network.AwaitedGqlOperation;
 import io.student.rangiffler.network.GqlStubs;
 import io.student.rangiffler.ui.page.MyTravelsPage;
-
-import java.util.concurrent.ThreadLocalRandom;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.util.concurrent.ThreadLocalRandom;
 
 @UiTest
 @DisplayName("Подмена лайков в GetFeed")
@@ -24,11 +24,11 @@ class FeedLikesPatchTest {
 
     @Test
     @DisplayName("shouldPatchBody меняет лайки одной карточки и оставляет соседнюю")
-    void patchesLikesOfOneCardAndLeavesNeighbor(Page page, GqlStubs stubs, @User TestUser user) {
+    void patchesLikesOfOneCardAndLeavesNeighbor(Page page, GqlStubs stubs, @ApiLogin @User TestUser user) {
         int patchedLikes = randomLikes();
         stubs.shouldPatchBody("GetFeed", LIKES_PATH, patchedLikes);
 
-        MyTravelsPage travels = TravelsLogin.open(page, user);
+        MyTravelsPage travels = new MyTravelsPage(page).open();
         new AwaitedGqlOperation(page, "GetFeed", travels::reload).await();
 
         travels.photo(PATCHED_PHOTO).checkThatLikes(String.valueOf(patchedLikes));
