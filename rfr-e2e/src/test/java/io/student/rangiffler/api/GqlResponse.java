@@ -1,21 +1,32 @@
 package io.student.rangiffler.api;
 
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.util.Map;
 import java.util.Optional;
 
 public final class GqlResponse {
     private final int status;
     private final JsonNode payload;
+    private final Map<String, String> headers;
 
-    public GqlResponse(int status, String body) {
+    public GqlResponse(int status, String body, Map<String, String> headers) {
         this.status = status;
-        this.payload = JsonMapper.shared().readTree(body == null || body.isBlank() ? "{}" : body);
+        this.payload = payload(body);
+        this.headers = Map.copyOf(headers);
     }
 
     public int status() {
         return status;
+    }
+
+    public Optional<String> header(String name) {
+        return headers.entrySet().stream()
+                .filter(entry -> entry.getKey().equalsIgnoreCase(name))
+                .map(Map.Entry::getValue)
+                .findFirst();
     }
 
     public Optional<String> classification() {
@@ -41,5 +52,16 @@ public final class GqlResponse {
     @Override
     public String toString() {
         return "GqlResponse[status=" + status + ", classification=" + classification().orElse("-") + "]";
+    }
+
+    private static JsonNode payload(String body) {
+        if (body == null || body.isBlank()) {
+            return JsonMapper.shared().createObjectNode();
+        }
+        try {
+            return JsonMapper.shared().readTree(body);
+        } catch (JacksonException error) {
+            return JsonMapper.shared().createObjectNode();
+        }
     }
 }

@@ -17,6 +17,8 @@ import tools.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public final class GraphQlClient {
     private static final MediaType JSON = MediaType.get("application/json");
@@ -48,7 +50,11 @@ public final class GraphQlClient {
                     RequestBody.create(body.toString(), JSON)
             ).execute();
             try (ResponseBody content = response.isSuccessful() ? response.body() : response.errorBody()) {
-                return new GqlResponse(response.code(), content == null ? "" : content.string());
+                return new GqlResponse(
+                        response.code(),
+                        content == null ? "" : content.string(),
+                        headers(response)
+                );
             }
         } catch (IOException error) {
             throw new UncheckedIOException("POST " + TestConfig.apiUrl() + "/graphql failed", error);
@@ -58,5 +64,13 @@ public final class GraphQlClient {
     @Override
     public String toString() {
         return "GraphQlClient";
+    }
+
+    private static Map<String, String> headers(Response<?> response) {
+        Map<String, String> headers = new LinkedHashMap<>();
+        for (String name : response.headers().names()) {
+            headers.put(name, response.headers().get(name));
+        }
+        return headers;
     }
 }
