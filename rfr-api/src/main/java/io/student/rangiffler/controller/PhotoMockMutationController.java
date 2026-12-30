@@ -70,6 +70,6 @@ public class PhotoMockMutationController {
 
   @MutationMapping
   public Boolean deletePhoto(@AuthenticationPrincipal Jwt principal, @Argument("id") UUID id) {
-    return true;
+    return feedMockData.deletePhoto(principal.getClaim("sub"), id.toString());
   }
 }
